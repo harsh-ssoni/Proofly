@@ -1,0 +1,23 @@
+# Proofly database. Run:  docker compose up -d db
+# Data lives in the named volume "proofly_pgdata" and survives restarts.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: proofly-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: proofly
+      POSTGRES_USER: proofly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofly_dev_pw}
+    ports:
+      - "5433:5432"
+    volumes:
+      - proofly_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofly -d proofly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  proofly_pgdata:
